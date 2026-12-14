@@ -26,6 +26,18 @@ object ReminderLibrary {
      * single shared reminder sound any more: Fajr says «اقتربت صلاة الفجر», Dhuhr «اقتربت صلاة الظهر», and so on.
      * The two Fajr moments share the Fajr phrase, because both are Fajr to the listener.
      */
+    /**
+     * The phrase a prayer's reminder falls back to on [date]. Friday is the one day the app speaks differently: the
+     * bundle carries «صلاة الجمعة بعد قليل» (pre_07), and on a Friday that is what the Dhuhr reminder says. A phrase he
+     * chose for that prayer himself still wins, because this is only the default.
+     */
+    fun defaultFor(p: Prayer, date: java.time.LocalDate): String =
+        if (p == Prayer.DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY) FRIDAY_DHUHR
+        else defaultFor(p)
+
+    /** The bundled Friday reminder clip: «صلاة الجمعة بعد قليل». */
+    const val FRIDAY_DHUHR = "pre_07"
+
     fun defaultFor(p: Prayer): String = when (p) {
         Prayer.FAJR_STANDARD, Prayer.FAJR -> "pre_02"
         Prayer.DHUHR -> "pre_03"

@@ -74,7 +74,7 @@ object AlertPlanner {
                             // is off: the card promises «إذا أُغلق يظهر التذكير صامتًا في موعده».
                             if (sound == AlertSound.SILENT || !settings.reminderSoundEnabled) AlertSound.SILENT
                             else AlertSound.NOTIFICATION,
-                            reminderSoundId = settings.reminderSoundFor(p))
+                            reminderSoundId = settings.reminderSoundFor(p, at.atZone(zone)))
                     }
                 }
                 if (settings.iqamaActive(p)) {

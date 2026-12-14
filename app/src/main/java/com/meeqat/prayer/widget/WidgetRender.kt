@@ -36,8 +36,7 @@ import java.time.ZonedDateTime
  */
 object WidgetRender {
 
-    const val ACTION_REFRESH = "com.meeqat.prayer.widget.REFRESH"
-    private const val REFRESH_MS = 60_000L
+
 
     /**
      * Every failure in this file is logged under this tag. Nothing here may fail silently: a widget that cannot be
@@ -45,7 +44,6 @@ object WidgetRender {
      * took a screenshot to find.
      */
     const val TAG = "MeeqatWidget"
-    private const val REQ_REFRESH = 7301
 
     /**
      * How long the card waits for the stored settings before it settles for the fallback. A cold start can be slow, and
@@ -77,16 +75,28 @@ object WidgetRender {
     /** Under this width the seven columns are too narrow for a two-word name on one line. */
     private const val NARROW_WIDTH_DP = 300
 
+    /**
+     * The last card built for each widget id. The launcher inflates a card in its own process, where nothing in this app
+     * can see it, so a test reads the exact RemoteViews a repaint produced from here instead of guessing at the pixels
+     * the launcher happened to keep. Nothing in the app reads it back.
+     */
+    internal val lastCard = java.util.concurrent.ConcurrentHashMap<Int, RemoteViews>()
+
     /** True while at least one ميقات widget sits on a home screen. */
     fun anyWidgetPresent(ctx: Context): Boolean {
         val mgr = AppWidgetManager.getInstance(ctx) ?: return false
         return providers.any { (cls, _) -> mgr.getAppWidgetIds(ComponentName(ctx, cls)).isNotEmpty() }
     }
 
-    /** Repaint every placed widget from the current settings. Safe to call from any thread. */
+    /**
+     * Repaint every placed widget from the current settings, then arm the alarm for the next moment the card changes by
+     * itself. Safe to call from any thread, and the one entry point every automatic repaint goes through: the boundary
+     * alarm, the minute that keeps the seconds moving, a settings write, a process start, a reboot and a new day.
+     */
     fun refreshAll(ctx: Context) {
         val app = ctx.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
+            val now = WidgetScheduler.clock()
             val settings = runCatching {
                 withTimeout(SETTINGS_TIMEOUT_MS) { SettingsRepository(app).settings.first() }
             }.onFailure {
@@ -94,7 +104,7 @@ object WidgetRender {
                 DiagLog.add(app, "widget:settings(refresh)", it.javaClass.simpleName + ": " + it.message)
             }.getOrNull()
             val data = settings?.let {
-                runCatching { WidgetDataFactory.compute(it, ZonedDateTime.now()) }
+                runCatching { WidgetDataFactory.compute(it, now) }
                     .onFailure { e ->
                         Log.e(TAG, "times could not be computed", e)
                         DiagLog.add(app, "widget:compute(refresh)", e.javaClass.simpleName + ": " + e.message)
@@ -112,6 +122,9 @@ object WidgetRender {
                         .onFailure { Log.e(TAG, "updateAppWidget failed for widget $id", it) }
                 }
             }
+            // The next change is armed from the same moment the cards were drawn for, and after the cards are up: an
+            // alarm with no card to redraw is the state this whole file exists to prevent.
+            if (settings != null) WidgetScheduler.arm(app, settings, now) else WidgetScheduler.syncAsync(app)
         }
     }
 
@@ -190,6 +203,7 @@ object WidgetRender {
         rv.setOnClickPendingIntent(R.id.wRoot, openApp(ctx))
         // The seconds follow this widget from now on; the target is an absolute instant, so a late tick still lands right.
         WidgetClock.follow(ctx, widgetId, kind == Kind.H, data.intervalStartMillis, data.intervalEndMillis)
+        lastCard[widgetId] = rv
         return rv
     }
 
@@ -239,23 +253,6 @@ object WidgetRender {
         )
     }
 
-    /** One-minute repaint while a widget is placed; [AlarmManager] inexact, no wake-up, so it costs nothing asleep. */
-    fun syncRefreshAlarm(ctx: Context) {
-        val mgr = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val pi = refreshIntent(ctx)
-        if (!anyWidgetPresent(ctx)) {
-            mgr.cancel(pi)
-            return
-        }
-        runCatching { mgr.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + REFRESH_MS, REFRESH_MS, pi) }
-    }
-
-    private fun refreshIntent(ctx: Context): PendingIntent {
-        val i = Intent(ctx, WidgetRefreshReceiver::class.java).setAction(ACTION_REFRESH)
-        return PendingIntent.getBroadcast(
-            ctx, REQ_REFRESH, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-    }
 }
 
 /** Base for the two providers: repaint on update, on resize, and when the launcher re-binds. */
@@ -265,7 +262,7 @@ abstract class MeeqatWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, mgr: AppWidgetManager, ids: IntArray) {
         repaint(context, mgr, ids)
-        WidgetRender.syncRefreshAlarm(context)
+        WidgetScheduler.syncAsync(context)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -275,12 +272,14 @@ abstract class MeeqatWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) {
-        WidgetRender.syncRefreshAlarm(context)
+        WidgetScheduler.syncAsync(context)
     }
 
     override fun onDisabled(context: Context) {
         WidgetClock.stopAll()
-        WidgetRender.syncRefreshAlarm(context)
+        // Not cancelled outright: the other card may still be on a home screen. syncAsync arms again when one is left
+        // and drops both alarms when none is.
+        WidgetScheduler.syncAsync(context)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -302,6 +301,7 @@ abstract class MeeqatWidgetProvider : AppWidgetProvider() {
         }
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
+            val now = WidgetScheduler.clock()
             try {
                 val settings = runCatching {
                     withTimeout(WidgetRender.SETTINGS_TIMEOUT_MS) { SettingsRepository(app).settings.first() }
@@ -310,7 +310,7 @@ abstract class MeeqatWidgetProvider : AppWidgetProvider() {
                     DiagLog.add(app, "widget:settings", it.javaClass.simpleName + ": " + it.message)
                 }.getOrNull()
                 val data = settings?.let {
-                    runCatching { WidgetDataFactory.compute(it, ZonedDateTime.now()) }
+                    runCatching { WidgetDataFactory.compute(it, now) }
                         .onFailure { e ->
                             Log.e(WidgetRender.TAG, "times could not be computed", e)
                             DiagLog.add(app, "widget:compute", e.javaClass.simpleName + ": " + e.message)
@@ -330,6 +330,9 @@ abstract class MeeqatWidgetProvider : AppWidgetProvider() {
                             DiagLog.add(app, "widget:update-failed", "id=$id " + it.javaClass.simpleName + ": " + it.message)
                         }
                 }
+                // A launcher-driven update is a repaint like any other: it re-arms the boundary alarm, so a card whose
+                // alarm was lost (a reboot before this build, a restore, an OEM's cleaner) puts it back by itself.
+                if (settings != null) WidgetScheduler.arm(app, settings, now) else WidgetScheduler.syncAsync(app)
             } finally {
                 pending.finish()
             }
@@ -345,9 +348,15 @@ class VerticalWidget : MeeqatWidgetProvider() {
     override val kind = WidgetRender.Kind.V
 }
 
-/** The one-minute repaint tick. Registered in the manifest, so it works while the app process is not running. */
+/**
+ * The widget's own alarm: the boundary that repaints at every prayer and at midnight, and the minute that keeps the
+ * app-written seconds moving while the phone is awake. Registered in the manifest, so it works while the app process is
+ * not running.
+ */
 class WidgetRefreshReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == WidgetRender.ACTION_REFRESH) WidgetRender.refreshAll(context)
+        when (intent.action) {
+            WidgetScheduler.ACTION_BOUNDARY, WidgetScheduler.ACTION_MINUTE -> WidgetRender.refreshAll(context)
+        }
     }
 }

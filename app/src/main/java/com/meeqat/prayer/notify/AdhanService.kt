@@ -90,11 +90,14 @@ class AdhanService : Service() {
         val test = intent.getBooleanExtra(AdhanTest.EXTRA_TEST, false)
         // Only a real adhan (not an iqama, not the manual test) keeps a run record: the iqama wait counts from the
         // real end of the adhan, and a test must never move a real schedule.
-        val realAdhan = !event.isIqama && !test
+        val realAdhan = !event.isIqama && !event.isReminder && !test
         scope.launch {
             val settings = SettingsRepository(this@AdhanService).current()
             val notification = NotificationHelper.build(
-                this@AdhanService, event, PrayerCalculator.CAIRO, settings.use24Hour, settings.arabicDigits,
+                // A reminder's phrase is played here, by the player below, so its notification goes out silent: the
+                // channel's own sound would play the phrase a second time.
+                this@AdhanService, if (event.isReminder) event.copy(sound = com.meeqat.prayer.data.AlertSound.SILENT) else event,
+                PrayerCalculator.CAIRO, settings.use24Hour, settings.arabicDigits,
                 adhanPlaying = true, manualTest = test
             )
             val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
@@ -128,19 +131,23 @@ class AdhanService : Service() {
      * case too, and he reads those lines to see that the switch was seen and nothing was touched.
      */
     private fun armStopGestures(settings: AppSettings, event: AlertEvent) {
-        if (event.isIqama) {
-            // The iqama plays at the alarm level the adhan just put back, which can be 0: with the level switch on it
-            // gets the same raise and restore as the adhan. It still gets no flip stop and no volume-key stop.
+        if (event.isIqama || event.isReminder) {
+            // The iqama and the reminder play at the alarm level the adhan just put back, which can be 0: with the level
+            // switch on they get the same raise and restore as the adhan.
+            val levelTag = if (event.isIqama) "iqama_level" else "reminder_level"
             if (!settings.adhanVolumeOn) {
-                DiagLog.add(this, "iqama_level", "skipped setting=off")
-                return
+                DiagLog.add(this, levelTag, "skipped setting=off")
+            } else {
+                val controller = AdhanAlarmVolumeController(this)
+                volume = controller
+                val fraction = controller.raise(settings.adhanVolumePercent)
+                heldFraction = fraction ?: 1f
+                if (fraction != null) player?.runCatching { setVolume(fraction, fraction) }
+                DiagLog.add(this, levelTag, "raised pct=" + settings.adhanVolumePercent + " fraction=" + fraction)
             }
-            val iqamaController = AdhanAlarmVolumeController(this)
-            volume = iqamaController
-            val iqamaFraction = iqamaController.raise(settings.adhanVolumePercent)
-            heldFraction = iqamaFraction ?: 1f
-            if (iqamaFraction != null) player?.runCatching { setVolume(iqamaFraction, iqamaFraction) }
-            DiagLog.add(this, "iqama_level", "raised pct=" + settings.adhanVolumePercent + " fraction=" + iqamaFraction)
+            // His ask: the same two gestures that stop the adhan stop these too, so an iqama that fires while he is at
+            // the mosque can be silenced without touching the screen.
+            armWatchers(settings, event)
             return
         }
         val controller = AdhanAlarmVolumeController(this)
@@ -148,27 +155,42 @@ class AdhanService : Service() {
         val fraction = controller.raise(if (settings.adhanVolumeOn) settings.adhanVolumePercent else -1)
         heldFraction = fraction ?: 1f
         if (fraction != null) player?.runCatching { setVolume(fraction, fraction) }
-        DiagLog.add(
-            this, "flip_setting",
-            "on=${settings.stopOnFlip} vol=${settings.stopOnVolumeKey} sensor=" +
-                (if (hasAccelerometer()) "present" else "missing")
-        )
         audioLines(settings)
         startBeat(settings)
         // The focus comes after the sound has started, as in the shipped app: a refused request changes nothing.
         val audioFocus = AdhanAudioFocus(this) { action -> handleFocus(action) }
         focus = audioFocus
         audioFocus.request()
+        armWatchers(settings, event)
+    }
+
+    /**
+     * The flip and the volume key, armed for whatever is playing: the adhan, the iqama, and the pre-adhan reminder.
+     * Each gesture follows its own switch, so turning one off still turns it off for all three; nothing new is added.
+     */
+    private fun armWatchers(settings: AppSettings, event: AlertEvent) {
+        val kind = when {
+            event.isIqama -> "iqama"
+            event.isReminder -> "reminder"
+            else -> "adhan"
+        }
+        DiagLog.add(
+            this, "flip_setting",
+            "on=${settings.stopOnFlip} vol=${settings.stopOnVolumeKey} sensor=" +
+                (if (hasAccelerometer()) "present" else "missing") + " kind=" + kind
+        )
         if (settings.stopOnVolumeKey) {
             val watch = VolumeKeyStop(this, System.currentTimeMillis()) { stopFromGesture("volume_key") }
             keyStop = watch
             watch.start()
+            DiagLog.add(this, "gestures_armed", "kind=" + kind + " volume_key=on")
         }
         if (settings.stopOnFlip) {
             val sensor = FlipStop(this) { stopFromGesture("flip") }
             if (sensor.start()) flip = sensor
+            DiagLog.add(this, "gestures_armed", "kind=" + kind + " flip=on")
         } else {
-            DiagLog.add(this, "flip_skipped", "setting=off (الإيقاف بالقلب مغلق في الإعدادات)")
+            DiagLog.add(this, "flip_skipped", "setting=off (الإيقاف بالقلب مغلق في الإعدادات) kind=" + kind)
         }
     }
 

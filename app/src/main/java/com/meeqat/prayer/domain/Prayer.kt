@@ -14,6 +14,16 @@ enum class Prayer(val arabicName: String, val alertable: Boolean) {
     MAGHRIB("المغرب", true),
     ISHA("العشاء", true);
 
+    /**
+     * What the prayer is called on [date]. Dhuhr reads «الجمعة» on a Friday, the way the prayer apps he compared with
+     * do it, and «الظهر» on every other day. The day is always the one the caller is showing, never a stored one.
+     */
+    fun displayName(date: java.time.LocalDate): String =
+        if (this == DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY) "الجمعة" else arabicName
+
+    /** The same, for a moment in time: the label follows that moment's own date in its own zone. */
+    fun displayName(at: ZonedDateTime): String = displayName(at.toLocalDate())
+
     companion object {
         val alertables: List<Prayer> = entries.filter { it.alertable }
     }

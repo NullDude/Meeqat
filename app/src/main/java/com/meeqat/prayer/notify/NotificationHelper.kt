@@ -114,15 +114,15 @@ object NotificationHelper {
     fun notificationId(e: AlertEvent): Int = e.prayer.ordinal * 10 + if (e.isIqama) 2 else if (e.isReminder) 1 else 0
 
     fun title(e: AlertEvent): String =
-        if (e.isIqama) "قد قامت صلاة ${e.prayer.arabicName}"
-        else if (e.isReminder) "اقترب وقت ${e.prayer.arabicName}" else "حان الآن وقت ${e.prayer.arabicName}"
+        if (e.isIqama) "قد قامت صلاة ${e.prayer.displayName(e.prayerAt.atZone(com.meeqat.prayer.domain.PrayerCalculator.CAIRO))}"
+        else if (e.isReminder) "اقترب وقت ${e.prayer.displayName(e.prayerAt.atZone(com.meeqat.prayer.domain.PrayerCalculator.CAIRO))}" else "حان الآن وقت ${e.prayer.displayName(e.prayerAt.atZone(com.meeqat.prayer.domain.PrayerCalculator.CAIRO))}"
 
     fun body(e: AlertEvent, zone: ZoneId, use24: Boolean, arabicDigits: Boolean, manualTest: Boolean = false): String {
         val t = Formatting.time(e.prayerAt.atZone(zone), use24, arabicDigits)
         val text = if (e.isIqama) "بعد الأذان بـ ${Formatting.digits(e.reminderMinutes.toString(), arabicDigits)} دقيقة (أذان $t)"
         else if (e.isReminder)
-            "باقي ${Formatting.digits(e.reminderMinutes.toString(), arabicDigits)} دقيقة على ${e.prayer.arabicName} ($t)"
-        else "${e.prayer.arabicName} - $t"
+            "باقي ${Formatting.digits(e.reminderMinutes.toString(), arabicDigits)} دقيقة على ${e.prayer.displayName(e.prayerAt.atZone(zone))} ($t)"
+        else "${e.prayer.displayName(e.prayerAt.atZone(zone))} - $t"
         // A notification fired by the «إرسال إشعار تجريبي الآن» button is marked as such, so it can never be mistaken
         // for a real prayer alert. The shipped build carries the same marker.
         return if (manualTest) "$text (تجربة يدوية، ليست صلاة حقيقية)" else text
@@ -141,7 +141,7 @@ object NotificationHelper {
         if (!nm.areNotificationsEnabled()) {
             DiagLog.add(ctx, "notification_blocked", "missed: notifications disabled for the app"); return false
         }
-        val names = missed.map { it.prayer.arabicName }.distinct()
+        val names = missed.map { it.prayer.displayName(it.prayerAt.atZone(com.meeqat.prayer.domain.PrayerCalculator.CAIRO)) }.distinct()
         val body = "لم يصل تنبيه " + names.joinToString(" و") + " في وقته. تأكد من إعدادات البطارية والمنبهات."
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),

@@ -115,7 +115,12 @@ class ReminderLateTest {
         val missed = shadowOf(nm).getNotification(NotificationHelper.ID_MISSED)
         assertTrue("one notification for the several missed alerts", missed != null)
         val text = missed.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
-        assertTrue("Dhuhr's reminder was missed too: $text", text.contains(Prayer.DHUHR.arabicName))
+        // Dhuhr's name on the day the alert belongs to: on a Friday it reads «الجمعة», which is the same rule the
+        // notification follows.
+        assertTrue(
+            "Dhuhr's reminder was missed too: $text",
+            text.contains(Prayer.DHUHR.displayName(asr.prayerAt.atZone(zone)))
+        )
         assertTrue("and Asr's: $text", text.contains(Prayer.ASR.arabicName))
         assertTrue(
             "the log names each one: " + DiagLog.lines(app),

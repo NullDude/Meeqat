@@ -62,7 +62,8 @@ object WidgetDataFactory {
         val today = PrayerCalculator.calculate(loc.latitude, loc.longitude, now.toLocalDate(), now.zone, settings.asr)
         val seven = NextTarget.ORDER.mapIndexed { i, p ->
             WidgetData.Row(
-                name = p.arabicName,
+                // Friday: the Dhuhr row reads «الجمعة», the same rule the home list uses, from this moment's date.
+                name = p.displayName(now),
                 time = Formatting.time(today[p], settings.use24Hour, arabic = false),
                 isNext = i == target.nextIndex && !target.isTomorrow,
                 isCurrent = i == target.currentIndex
@@ -87,7 +88,7 @@ object WidgetDataFactory {
             weekday = weekday(now),
             gregorian = gregorian(now),
             hijri = Formatting.hijri(now.toLocalDate(), false, settings.hijriOffsetDays) ?: "التاريخ الهجري غير متاح",
-            targetName = if (target.isTomorrow) "فجر الغد" else target.next.arabicName,
+            targetName = if (target.isTomorrow) "فجر الغد" else target.next.displayName(target.at),
             targetCountdown = clock(target.remaining),
             targetRemainingMillis = target.remaining.toMillis(),
             seven = seven,

@@ -60,6 +60,8 @@ class SettingsRepository(private val context: Context) {
         val fajrMode = stringPreferencesKey("fajr_mode")
         /** Marker of the one-time move to the new defaults (full adhan, and both Fajr times). */
         val defaultsV18 = booleanPreferencesKey("defaults_v18")
+        /** Marker of the one-time move to this build's iqama shape (general off, per prayer on except «الفجر»). */
+        val iqamaShapeV19 = booleanPreferencesKey("iqama_shape_v19")
         fun iqamaOn(p: Prayer) = booleanPreferencesKey("iqama_${p.name}_enabled")
         fun iqamaWait(p: Prayer) = intPreferencesKey("iqama_${p.name}_wait")
         fun iqamaSound(p: Prayer) = stringPreferencesKey("iqama_${p.name}_sound")
@@ -103,6 +105,32 @@ class SettingsRepository(private val context: Context) {
      * it stands, then the two settings are independent. Written only when the key is missing, so a later app-theme
      * change never reaches the widget.
      */
+    /**
+     * One-time, on the first start of this build: an install that already has settings is moved to the new iqama shape —
+     * the general switch off, الفجر الصادق والظهر والعصر والمغرب والعشاء on with ten minutes, the plain «الفجر» off —
+     * because he asked not to uninstall to get it. Only those flags are written: the city, theme, sounds, reminder
+     * minutes, alert types and display toggles are read back exactly as stored. The marker makes it final, so a second
+     * start never touches a choice he made after the move.
+     */
+    suspend fun applyIqamaShapeV19() {
+        val prefs = context.dataStore.data.first()
+        if (prefs[K.iqamaShapeV19] == true) return
+        // A fresh install stores nothing: its defaults already are this shape, so only the marker is written.
+        val existingInstall = prefs.asMap().isNotEmpty()
+        context.dataStore.edit { p ->
+            if (existingInstall) {
+                p[K.generalIqamaOn] = false
+                for (pr in Prayer.alertables) {
+                    val shape = PrayerAlert.defaultFor(pr)
+                    p[K.iqamaOn(pr)] = shape.iqamaEnabled
+                    p[K.iqamaCustom(pr)] = true
+                    p[K.iqamaWait(pr)] = IqamaWait.DEFAULT
+                }
+            }
+            p[K.iqamaShapeV19] = true
+        }
+    }
+
     suspend fun adoptWidgetThemeFromAppTheme() {
         // Read first: this runs on every start, and a value already written must not be written again on each launch.
         if (context.dataStore.data.first()[K.widgetTheme] != null) return
@@ -217,8 +245,12 @@ class SettingsRepository(private val context: Context) {
                     soundIsCustom = p[K.soundCustom(pr)] ?: (storedSound != null && decodedSound != AlertSound.NOTIFICATION),
                     audioUri = SoundStore.canonical(p[K.audioUri(pr)].takeUnless { SoundStore.isLegacyRef(it) }),
                     audioName = p[K.audioName(pr)].takeUnless { SoundStore.isLegacyRef(p[K.audioUri(pr)]) },
-                    iqamaEnabled = p[K.iqamaOn(pr)] ?: false,
-                    iqamaIsCustom = p[K.iqamaCustom(pr)] ?: migrateIqamaIsCustom(p[K.iqamaOn(pr)] ?: false),
+                    // A missing key is a fresh install and gets that prayer's new default (Dhuhr..Isha on, Fajr off,
+                    // already custom). A key that exists is an upgrade and is read exactly as it was stored, so nobody's
+                    // iqama changes under them.
+                    iqamaEnabled = p[K.iqamaOn(pr)] ?: PrayerAlert.defaultFor(pr).iqamaEnabled,
+                    iqamaIsCustom = p[K.iqamaCustom(pr)] ?: (p[K.iqamaOn(pr)]?.let { migrateIqamaIsCustom(it) }
+                        ?: PrayerAlert.defaultFor(pr).iqamaIsCustom),
                     iqamaWaitMinutes = (p[K.iqamaWait(pr)] ?: IqamaWait.DEFAULT).let { if (it in 1..IqamaWait.MAX) it else IqamaWait.DEFAULT },
                     iqamaSound = SoundStore.canonical(p[K.iqamaSound(pr)] ?: iqamaDefault) ?: iqamaDefault
                 )

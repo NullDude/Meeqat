@@ -16,8 +16,8 @@ android {
         targetSdk = 34
         // Above the 30 that was the last upload to his Drive, so this build installs over it in place, and above
         // v31's trial package at 23 so it still installs over his own app.
-        versionCode = 7
-        versionName = "1.6.15"
+        versionCode = 11
+        versionName = "1.6.19"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

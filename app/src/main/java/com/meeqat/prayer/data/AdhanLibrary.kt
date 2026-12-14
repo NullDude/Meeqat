@@ -19,7 +19,7 @@ data class BundledSound(
 )
 
 /**
- * The bundled adhan recordings, one entry per recording, each stored as Opus mono audio.
+ * The ordinary bundled adhan recordings, one entry per recording, all converted to Opus 24 kbps mono.
  * Every recording is kept as it came: nothing was trimmed, renamed by content, or re-recorded. A reciter with more than
  * one recording gets a numbered name so the two can be told apart in the list.
  */

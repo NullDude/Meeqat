@@ -95,9 +95,15 @@ fun HomeScreen(
     s: AppSettings,
     onLocation: () -> Unit, onSettings: () -> Unit, onNotifications: () -> Unit, onFajr: () -> Unit,
     /** Writes the user's own Hijri correction (whole days, -2..+2) after he taps the date on the card. */
-    onHijriOffset: (Int) -> Unit = {}
+    onHijriOffset: (Int) -> Unit = {},
+    /**
+     * The moment the screen draws. Null is the phone's own clock, which is what ships; a test passes a fixed moment to
+     * photograph the same screen on a Friday and on an ordinary day.
+     */
+    nowOverride: java.time.ZonedDateTime? = null
 ) {
-    val now by rememberNow()
+    val ticking by rememberNow()
+    val now = nowOverride ?: ticking
     // Tapping the dates opens his own correction of the Hijri day; the card itself stays plain text.
     var showHijriDialog by remember { mutableStateOf(false) }
     val loc = s.activeLocation
@@ -195,7 +201,7 @@ fun HomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("الصلاة القادمة", color = heroLabel, style = MaterialTheme.typography.bodyMedium)
-                Text(next.prayer.arabicName, color = heroName,
+                Text(next.prayer.displayName(now), color = heroName,
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp))
                 Text(
                     Formatting.time(next.at, s.use24Hour, dg) + if (next.isTomorrow) " (غدًا)" else "",
@@ -274,7 +280,8 @@ fun HomeScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                p.arabicName,
+                                // Friday: the Dhuhr row reads «الجمعة», from today's real date.
+                                p.displayName(now),
                                 style = MaterialTheme.typography.bodyLarge.copy(
                                     // His «الفجر» ink is 75x64 px and «الفجر الصادق» 189x64; ours at 19sp measured
                                     // 83x72 and 211x72, so the name is 17sp. The time stays 19sp, it already

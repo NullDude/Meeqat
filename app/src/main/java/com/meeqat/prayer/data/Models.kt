@@ -46,7 +46,20 @@ data class PrayerAlert(
      * False means the prayer follows [AppSettings.generalReminderMinutes]; the two are never added together.
      */
     val reminderIsCustom: Boolean = false
-)
+) {
+    companion object {
+        /**
+         * The iqama state of a fresh install, per prayer, as he confirmed it word for word: the general switch is off,
+         * and each prayer carries its own switch already on — الفجر الصادق، الظهر، العصر، المغرب، العشاء — while the
+         * plain «الفجر» stays off until he turns it on himself. Each one counts as his own choice ([iqamaIsCustom]), or
+         * the general switch being off would silence them all. The wait is still [IqamaWait.DEFAULT] everywhere.
+         */
+        fun defaultFor(p: Prayer): PrayerAlert {
+            val on = p != Prayer.FAJR_STANDARD
+            return PrayerAlert(iqamaEnabled = on, iqamaIsCustom = true)
+        }
+    }
+}
 
 /** Free numeric entry of the wait between adhan and iqama. Any positive whole number of minutes up to one day. */
 object IqamaWait {
@@ -175,17 +188,19 @@ data class AppSettings(
     val stopOnFlip: Boolean = false,
     val adhanUri: String? = SoundRef.lib(AdhanLibrary.DEFAULT_ID),
     val adhanName: String? = AdhanLibrary.byId(AdhanLibrary.DEFAULT_ID)?.nameAr,
-    /** General iqama sound mode. While ON (the default), every iqama plays [iqamaGeneralSound]; while OFF each prayer plays its own kept sound. */
-    /** The general iqama switch: every prayer follows it until that prayer is made custom. Off by default. */
-    /** On by default with a ten-minute wait, so the iqama works on a fresh install with no setup. */
-    val generalIqamaEnabled: Boolean = true,
+    /** General iqama sound mode. While ON, every iqama plays [iqamaGeneralSound]; while OFF each prayer plays its own kept sound. */
+    /**
+     * The general iqama switch: every prayer that is NOT custom follows it. OFF by default, because the iqama now starts
+     * per prayer (see [PrayerAlert.defaultFor]): Dhuhr, Asr, Maghrib and Isha on, Fajr off. The minutes stay ten.
+     */
+    val generalIqamaEnabled: Boolean = false,
     /** The general wait between the end of the adhan and the iqama, in minutes. A prayer's own value wins. */
     val generalIqamaWaitMinutes: Int = IqamaWait.DEFAULT,
     val iqamaGeneralEnabled: Boolean = true,
     /** The one iqama sound used for every prayer while [iqamaGeneralEnabled] is on. */
     val iqamaGeneralSound: String = SoundRef.lib(IqamaLibrary.DEFAULT_ID),
     val fajrMode: FajrMode = FajrMode.BOTH,
-    val alerts: Map<Prayer, PrayerAlert> = Prayer.alertables.associateWith { PrayerAlert() },
+    val alerts: Map<Prayer, PrayerAlert> = Prayer.alertables.associateWith { PrayerAlert.defaultFor(it) },
     /**
      * The persistent status notification (next prayer, its time, Hijri date, countdown). ON by default, like the
      * prayer apps the user compared with; it can be turned off from the settings or from the system.
@@ -204,16 +219,24 @@ data class AppSettings(
             LocationMode.DEFAULT -> EgyptLocations.DEFAULT
         }
 
-    fun alertFor(p: Prayer): PrayerAlert = alerts[p] ?: PrayerAlert()
+    fun alertFor(p: Prayer): PrayerAlert = alerts[p] ?: PrayerAlert.defaultFor(p)
 
     /**
      * The reminder sound that really plays for [p]: his own choice for that prayer, else that prayer's phrase.
      * Null when the reminder is silent, which is the only case where nothing is played.
      */
-    fun reminderSoundFor(p: Prayer): String? =
+    fun reminderSoundFor(p: Prayer): String? = reminderSoundFor(p, null)
+
+    /**
+     * The same, for a reminder that fires at [at]: on a Friday the default phrase for Dhuhr is the bundled
+     * «صلاة الجمعة بعد قليل». A phrase he chose for that prayer, or a general phrase he chose, still wins.
+     */
+    fun reminderSoundFor(p: Prayer, at: java.time.ZonedDateTime?): String? =
         if (!reminderSoundEnabled) null
         // The order is the rule: the prayer's own phrase wins, then the general phrase, then the prayer's default.
-        else alertFor(p).reminderSoundId ?: generalReminderSoundId ?: ReminderLibrary.defaultFor(p)
+        else alertFor(p).reminderSoundId ?: generalReminderSoundId ?: ReminderLibrary.defaultFor(
+            p, at?.toLocalDate() ?: java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo"))
+        )
 
     /**
      * The ONE place that decides the reminder minutes of [p]: its own value once it was made custom, else the general

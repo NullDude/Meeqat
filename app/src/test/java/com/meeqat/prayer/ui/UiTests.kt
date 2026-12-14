@@ -499,8 +499,19 @@ class UiTests {
         rule.onNode(androidx.compose.ui.test.hasText("تشغيل صوت التذكير", substring = true)).performScrollTo().assertIsDisplayed()
     }
 
+    /**
+     * A settings object where every prayer follows the general iqama switch — the shape these screens had before each
+     * prayer carried its own default. Pinning it keeps one general block on the page instead of one per prayer.
+     */
+    private fun followingGeneralIqama(wait: Int = 12) = chosen(
+        AppSettings(
+            generalIqamaEnabled = true, generalIqamaWaitMinutes = wait,
+            alerts = com.meeqat.prayer.domain.Prayer.alertables.associateWith { com.meeqat.prayer.data.PrayerAlert() }
+        )
+    )
+
     @Test fun theGeneralIqamaBlockSitsUnderTheAdhanReminderBlock() {
-        showAlerts(chosen(AppSettings(generalIqamaEnabled = true, generalIqamaWaitMinutes = 12)))
+        showAlerts(followingGeneralIqama())
         val reminder = rule.onNode(androidx.compose.ui.test.hasText("تذكير ما قبل الأذان", substring = true)).performScrollTo().getBoundsInRoot()
         val iqama = rule.onNode(androidx.compose.ui.test.hasText("تشغيل الإقامة لكل الصلوات", substring = true)).performScrollTo().getBoundsInRoot()
         assertTrue("the iqama block must come after the reminder block", iqama.top > reminder.top)
@@ -512,7 +523,7 @@ class UiTests {
         val repo = com.meeqat.prayer.data.SettingsRepository(ApplicationProvider.getApplicationContext())
         runBlocking { repo.reset() }
         val vm = vm()
-        val st = chosen(AppSettings(generalIqamaEnabled = true))
+        val st = followingGeneralIqama(wait = com.meeqat.prayer.data.IqamaWait.DEFAULT)
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { MeeqatTheme(ThemeMode.LIGHT) { NotificationsScreen(vm, st, {}) } }
         }
@@ -533,12 +544,12 @@ class UiTests {
     }
 
     @Test fun aPrayerFollowingTheGeneralIqamaSaysSo() {
-        showAlerts(chosen(AppSettings(generalIqamaEnabled = true, generalIqamaWaitMinutes = 12)))
+        showAlerts(followingGeneralIqama())
         rule.onAllNodes(androidx.compose.ui.test.hasText("تتبع الإقامة العامة", substring = true))[0].performScrollTo().assertIsDisplayed()
     }
 
     @Test fun aCustomPrayerOffersTheWayBackToTheGeneralIqama() {
-        val general = chosen(AppSettings(generalIqamaEnabled = true, generalIqamaWaitMinutes = 12))
+        val general = followingGeneralIqama()
         val vm2 = vm()
         val custom = general.copy(alerts = general.alerts + (com.meeqat.prayer.domain.Prayer.DHUHR to
             general.alertFor(com.meeqat.prayer.domain.Prayer.DHUHR).copy(iqamaEnabled = true, iqamaIsCustom = true, iqamaWaitMinutes = 5)))

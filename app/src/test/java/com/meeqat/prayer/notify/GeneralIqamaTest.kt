@@ -184,8 +184,9 @@ class GeneralIqamaTest {
         // The defaults of a fresh store.
         runBlocking { SettingsRepository(app).reset() }
         val fresh = runBlocking { SettingsRepository(app).current() }
-        // A fresh install ships with the iqama on and a ten-minute wait, so the toggle means something at once.
-        assertTrue(fresh.generalIqamaEnabled)
+        // A fresh install now ships with the GENERAL switch off: the iqama starts per prayer instead (Dhuhr, Asr,
+        // Maghrib and Isha on, Fajr off — see IqamaDefaultsTest), and the wait is still ten minutes.
+        assertFalse(fresh.generalIqamaEnabled)
         assertEquals(IqamaWait.DEFAULT, fresh.generalIqamaWaitMinutes)
     }
 

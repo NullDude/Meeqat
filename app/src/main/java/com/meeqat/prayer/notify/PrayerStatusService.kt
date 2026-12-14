@@ -248,13 +248,12 @@ class PrayerStatusService : Service() {
     private fun startForegroundCompat() {
         // Before the model is known the notification says it is updating, in v31's own shape: the compact RemoteViews
         // with «جارٍ التحديث…» on the prayer line and the Hijri line and countdown hidden.
-        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val night = StatusCard.isNight(resources.configuration.uiMode)
         val placeholder = RemoteViews(packageName, R.layout.notif_status).apply {
-            setInt(R.id.notif_mark, "setColorFilter", if (night) 0xFFE6C77A.toInt() else 0xFFC49A3A.toInt())
-            setInt(R.id.notif_word, "setColorFilter", if (night) 0xFFE6C77A.toInt() else 0xFFC49A3A.toInt())
+            setInt(R.id.notif_mark, "setColorFilter", StatusCard.gold(night))
+            setInt(R.id.notif_word, "setColorFilter", StatusCard.gold(night))
             setTextViewText(R.id.notif_prayer, "جارٍ التحديث…")
-            setTextColor(R.id.notif_prayer, if (night) 0xFFFBF6E9.toInt() else 0xFF14201F.toInt())
+            setTextColor(R.id.notif_prayer, StatusCard.ink(night))
             setViewVisibility(R.id.notif_hijri, android.view.View.GONE)
             setViewVisibility(R.id.notif_countdown, android.view.View.GONE)
         }
@@ -302,35 +301,16 @@ class PrayerStatusService : Service() {
      * Chronometer running down to the coming time, so it keeps moving without the app waking up.
      */
     private fun buildNotification(model: StatusModel, settings: AppSettings): Notification {
-        val dark = WidgetPalette.isDark(this, settings.theme)
-        val gold = if (dark) 0xFFE6C77A.toInt() else 0xFFC49A3A.toInt()
-        val ink = if (dark) 0xFFFBF6E9.toInt() else 0xFF14201F.toInt()
-        val muted = if (dark) 0xFFCBD3CF.toInt() else 0xFF3F4B47.toInt()
-
-        fun views(layout: Int, mark: Int, word: Int, countdown: Int, prayer: Int, hijri: Int): RemoteViews {
-            val rv = RemoteViews(packageName, layout)
-            rv.setInt(mark, "setColorFilter", gold)
-            rv.setInt(word, "setColorFilter", gold)
-            rv.setTextViewText(prayer, model.title)
-            rv.setTextViewText(hijri, model.hijri)
-            rv.setTextColor(prayer, ink)
-            // v31 colours both the Hijri line and the countdown with its secondary colour (C.f light, C.g dark).
-            rv.setTextColor(hijri, muted)
-            rv.setTextColor(countdown, muted)
-            // A Chronometer counts in the elapsedRealtime timebase, not in wall-clock time. Handing it the epoch
-            // millis of the coming prayer made it count up from 1970, which is the 499046 hours his phone showed.
-            // Convert the remaining time into that timebase, and never let it go negative on a stale model.
-            val remaining = (model.nextChangeMs - System.currentTimeMillis()).coerceAtLeast(0L)
-            rv.setChronometerCountDown(countdown, true)
-            rv.setChronometer(countdown, SystemClock.elapsedRealtime() + remaining, null, true)
-            return rv
-        }
-
-        val compact = views(
+        // The notification's surface belongs to the system, so its colours follow the SYSTEM night mode (see StatusCard):
+        // the app's own theme decided them before, which is what made the light-mode card unreadable.
+        val night = StatusCard.isNight(resources.configuration.uiMode)
+        val compact = StatusCard.views(
+            this, night, model,
             R.layout.notif_status, R.id.notif_mark, R.id.notif_word, R.id.notif_countdown,
             R.id.notif_prayer, R.id.notif_hijri
         )
-        val expanded = views(
+        val expanded = StatusCard.views(
+            this, night, model,
             R.layout.notif_status_big, R.id.notif_mark_big, R.id.notif_word_big, R.id.notif_countdown_big,
             R.id.notif_prayer_big, R.id.notif_hijri_big
         )

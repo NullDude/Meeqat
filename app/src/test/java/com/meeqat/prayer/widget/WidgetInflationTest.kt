@@ -61,10 +61,11 @@ class WidgetInflationTest {
         assertEquals("باقي على فجر الغد", v.findViewById<TextView>(R.id.wTargetLabel).text.toString())
         assertEquals(d.targetCountdown, v.findViewById<TextView>(R.id.wChrono).text.toString())
         assertEquals(d.hijri, v.findViewById<TextView>(R.id.wHijri).text.toString())
-        // All seven rows carry a name: an empty card is exactly the fault this test is for.
+        // All seven rows carry the name the data carries: an empty card is exactly the fault this test is for. The name
+        // itself follows the day (Dhuhr reads «الجمعة» on a Friday), which WidgetFridayLabelTest checks on its own.
         NextTarget.ORDER.take(7).forEachIndexed { i, p ->
             val name = v.findViewById<TextView>(NAME_IDS[i]).text.toString()
-            assertEquals(p.arabicName, name)
+            assertEquals("row $i must show ${d.seven[i].name}", d.seven[i].name, name)
             assertTrue("row $i is empty", name.isNotEmpty())
         }
     }
@@ -79,8 +80,10 @@ class WidgetInflationTest {
         assertEquals(d.targetCountdown, v.findViewById<TextView>(R.id.wChrono).text.toString())
         assertEquals(d.weekday, v.findViewById<TextView>(R.id.wWeekday).text.toString())
         assertEquals(d.gregorian, v.findViewById<TextView>(R.id.wGreg).text.toString())
+        // The name follows the day (this fixture is a Friday, so Dhuhr reads «الجمعة»): compare with the data the card
+        // was built from, not with a fixed prayer name.
         NextTarget.ORDER.take(7).forEachIndexed { i, p ->
-            assertEquals(p.arabicName, v.findViewById<TextView>(NAME_IDS[i]).text.toString())
+            assertEquals(d.seven[i].name, v.findViewById<TextView>(NAME_IDS[i]).text.toString())
         }
     }
 

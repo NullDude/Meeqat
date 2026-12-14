@@ -36,7 +36,7 @@ data class StatusModel(
                 next = target.next,
                 isTomorrow = target.isTomorrow,
                 remainingText = Formatting.countdown(target.remaining, s.arabicDigits),
-                title = target.next.arabicName + " · " + Formatting.time(target.at, s.use24Hour, s.arabicDigits),
+                title = target.next.displayName(target.at) + " · " + Formatting.time(target.at, s.use24Hour, s.arabicDigits),
                 hijri = Formatting.hijri(now.toLocalDate(), s.arabicDigits, s.hijriOffsetDays)
                     ?: "التاريخ الهجري غير متاح",
                 nextChangeMs = target.at.toInstant().toEpochMilli(),

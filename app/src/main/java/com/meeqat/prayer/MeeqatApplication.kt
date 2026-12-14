@@ -36,6 +36,15 @@ class MeeqatApplication : Application() {
         step("legacy-sounds") {
             Thread { runCatching { com.meeqat.prayer.data.SoundStore.removeLegacyDownloads(this) } }.start()
         }
+        // One-time: this build's iqama shape, applied to an install that already has settings. Synchronous and before
+        // the reschedule, so the first plan the new build makes already uses it.
+        step("iqama-shape") {
+            runCatching {
+                kotlinx.coroutines.runBlocking {
+                    com.meeqat.prayer.data.SettingsRepository(this@MeeqatApplication).applyIqamaShapeV19()
+                }
+            }
+        }
         step("reschedule") { RescheduleWorker.enqueue(this) }
         // The persistent status notification follows the stored setting (ON by default) on every process start.
         step("status-service") { com.meeqat.prayer.notify.PrayerStatusService.syncAsync(this) }
@@ -52,8 +61,9 @@ class MeeqatApplication : Application() {
                 }
             }.start()
         }
-        // Placed home-screen widgets repaint from the same engine as the screen, and keep a one-minute tick while placed.
+        // Placed home-screen widgets repaint from the same engine as the screen, and arm their own alarm for the next
+        // moment the card changes (the coming prayer, or midnight). refreshAll arms it too, from the same moment it draws.
         step("widget-refresh") { com.meeqat.prayer.widget.WidgetRender.refreshAll(this) }
-        step("widget-alarm") { com.meeqat.prayer.widget.WidgetRender.syncRefreshAlarm(this) }
+        step("widget-alarm") { com.meeqat.prayer.widget.WidgetScheduler.syncAsync(this) }
     }
 }

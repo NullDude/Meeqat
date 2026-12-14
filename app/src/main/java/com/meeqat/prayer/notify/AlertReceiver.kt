@@ -67,6 +67,14 @@ class AlertReceiver : BroadcastReceiver() {
                 } catch (t: Exception) {
                     DiagLog.add(app, "status_refresh_from_alert_failed", t.javaClass.simpleName)
                 }
+                // A prayer alarm is the moment the widget's star, its «باقي على …» line and its countdown move on. The
+                // widget has its own boundary alarm for this, so this is the same repaint arriving by the second route:
+                // the card is right when the adhan is heard, not a few seconds later.
+                try {
+                    com.meeqat.prayer.widget.WidgetRender.refreshAll(app)
+                } catch (t: Exception) {
+                    DiagLog.add(app, "widget_refresh_from_alert_failed", t.javaClass.simpleName)
+                }
                 pending.finish()
             }
         }
@@ -108,8 +116,17 @@ class AlertReceiver : BroadcastReceiver() {
             // alert and a delivery that dies half way is retried instead of being lost.
             val toDeliver = due.filter { AlertState.canDeliver(ctx, it, nowMs) && AlertState.tryBegin(ctx, it, nowMs) }
             if (toDeliver.isEmpty()) return emptyList()
-            // If several adhans are due at the same instant, only the last one plays audio; the others still notify.
-            val adhanIndex = toDeliver.indexOfLast { !it.isReminder && it.sound == AlertSound.ADHAN && adhanReady(ctx, settings, it) }
+            // If several alerts are due at the same instant, only the last one plays audio; the others still notify.
+            // A reminder joins them when it has a phrase of its own: playing it through the service is what gives it the
+            // same flip and volume-key stop the adhan has, which a notification channel's sound can never have.
+            val adhanIndex = toDeliver.indexOfLast { e ->
+                if (e.isReminder) {
+                    e.sound != AlertSound.SILENT &&
+                        com.meeqat.prayer.data.SoundStore.resolve(ctx, soundRefFor(settings, e)) != null
+                } else {
+                    e.sound == AlertSound.ADHAN && adhanReady(ctx, settings, e)
+                }
+            }
             toDeliver.forEachIndexed { i, e ->
                 // A reminder the system held back is still delivered, and the log says by how much.
                 if (e.isReminder) {
@@ -199,10 +216,14 @@ class AlertReceiver : BroadcastReceiver() {
             "D|${p.name}|R|${prayerAt.atZone(PrayerCalculator.CAIRO).toLocalDate()}"
 
         /** The sound reference an event plays: the prayer's iqama sound for an iqama, else its adhan sound. */
-        fun soundRefFor(s: com.meeqat.prayer.data.AppSettings, e: AlertEvent): String? =
+        fun soundRefFor(s: com.meeqat.prayer.data.AppSettings, e: AlertEvent): String? = when {
             // The iqama asks the settings which sound is really active for that prayer: the general iqama sound while
             // the general mode is on, else the prayer's own kept sound.
-            if (e.isIqama) s.iqamaSoundFor(e.prayer) else s.audioUriFor(e.prayer)
+            e.isIqama -> s.iqamaSoundFor(e.prayer)
+            // A reminder plays its own phrase, the one chosen for that prayer, not the adhan's recording.
+            e.isReminder -> s.reminderSoundFor(e.prayer, e.prayerAt.atZone(com.meeqat.prayer.domain.PrayerCalculator.CAIRO))
+            else -> s.audioUriFor(e.prayer)
+        }
 
         /** Adhan needs the global adhan switch; iqama is independent of it. */
         fun adhanReady(ctx: Context, s: com.meeqat.prayer.data.AppSettings, e: AlertEvent) =

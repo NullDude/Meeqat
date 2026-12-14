@@ -1,54 +1,39 @@
 # Meeqat calculation parameters and sources
 
-Everything is computed on the device from the coordinates and the date. No API, no network, no bundled timetable.
+## Fajr (الفجر الصادق) - custom, mandatory
+FAJR = local sunrise (rounded to the minute) minus the interval from `FajrSchedule` (month, period 1-10 / 11-20 / 21-end).
+The table is stored once as minutes in `domain/FajrSchedule.kt`, read through one function `intervalMinutes(month, day)`.
+No twilight angle, no external API, no interpolation or rounding of the 36 values. Identical interval across Egypt.
 
-## Times
-
+## Other times (Egyptian General Authority of Survey convention)
 | Item | Rule |
 |---|---|
-| Fajr (الفجر) | sun 19.5° below the horizon (Egyptian General Authority of Survey convention) |
-| Fajr Sadiq (الفجر الصادق) | sun 16.3° below the horizon, an angle of its own |
-| Sunrise / Maghrib | centre of the sun 0.833° below the horizon |
+| Sunrise / Maghrib | centre of the sun 0.833 degrees below the horizon |
+| Isha | sun 17.5 degrees below the horizon |
 | Dhuhr | solar noon + 1 minute (ihtiyat) |
-| Asr | shadow factor 1 (Shafii, default) or 2 (Hanafi), from the settings |
-| Isha | sun 17.5° below the horizon |
+| Asr | shadow factor 1 (default); factor 2 optional (Hanafi) |
 
-Both Fajr rows are always calculated and always shown. The «أذان الفجر» setting only chooses which of them raises the
-adhan or the reminder; it never changes a time and never hides a row. Default: both.
-
-The Sadiq angle is stored as `SadiqMode.angleBelowHorizon` (default -16.3°) so a stored value from an older build
-keeps working; `PrayerCalculator` uses its absolute value with the same hour-angle helper as the other twilight times.
-The earlier 36-value deduction table is gone, and nothing reads it any more.
+Sources checked on 2026-12-02: salaahdaily.com/methods/egyptian (Isha 17.5, Dhuhr +1 ihtiyat), quranonlineread.com/prayer-times/methods/egyptian
+(Maghrib at sunset, Isha 17.5), praytimes.org/docs/calculation (formulae). The Fajr angle (19.5) of that convention is NOT used.
+Note: whether these match every printed Egyptian timetable to the minute was not independently confirmed; the app does not claim official equivalence.
 
 ## Engine
-
-Low-precision solar position (Astronomical Almanac style), evaluated at local solar noon for the given coordinates;
-declination and equation of time are recomputed there rather than at 00:00 UT. Every time is rounded to the nearest
-minute, and latitude outside -66°..66° is rejected. Time zone `Africa/Cairo` through `java.time` (Android tzdata);
-no hardcoded UTC offset.
-
-## Sources
-
-Checked on 2026-12-02: salaahdaily.com/methods/egyptian (Isha 17.5, Dhuhr +1 ihtiyat), quranonlineread.com/prayer-times/methods/egyptian
-(Maghrib at sunset, Isha 17.5), praytimes.org/docs/calculation (formulae).
+Low-precision solar position (Astronomical Almanac style), evaluated at local solar noon for the coordinates; all times rounded to the nearest minute.
+Time zone `Africa/Cairo` through `java.time` (Android tzdata); no hardcoded offsets.
 
 ## Validation done
-
-Compared with the AlAdhan API (method 5, Cairo) for 21 Dec 2026 and 15 Jun 2026: all non-Fajr times within 2 minutes
-(Dhuhr compared after the +1 minute precaution). The 19.5° Fajr was checked the same way on sample dates and came
-within 2 minutes. Whether these match every printed Egyptian timetable to the minute was not independently confirmed;
-the app does not claim official equivalence, and the README says a minute or two of difference from a mosque table is
-expected.
+Compared with the AlAdhan API (method 5, Cairo) for 21 Dec 2026 and 15 Jun 2026: all non-Fajr times within 2 minutes (Dhuhr compared after the +1 minute precaution).
 
 ## Locations
+`data/EgyptLocations.kt`: 27 governorates, 154 cities/centres with approximate city-centre coordinates compiled for this app (not survey-grade).
+Villages are not invented: use the nearest city, GPS, or manual coordinates.
 
-`data/EgyptLocations.kt`: 27 governorates, 154 cities/centres with approximate city-centre coordinates compiled for
-this app (not survey-grade). Villages are not invented: use the nearest city, GPS, or manual coordinates.
+## Adhan audio
+No audio is bundled (licensing). The user picks a local audio file; it is played by a short-lived foreground service only during the Adhan.
 
-## Alert delivery
-
-The plan is recomputed at fire time and every due event is delivered, including two in the same minute (Fajr and Fajr
-Sadiq). Delivered keys are remembered so nothing repeats. If two adhans are due together, only the later one plays
-audio and the other becomes a normal notification. Exact alarms can be denied by the user or delayed by battery
-optimisation on some vendors, and a missing or deleted audio file falls back to a normal notification; no guarantee is
-claimed without real-device testing.
+## Dual Fajr (added)
+- "الفجر": conventional Egyptian General Authority of Survey method, sun 19.5 degrees below the horizon (same convention as Isha 17.5). Verified within 2 minutes of AlAdhan (method 5) on sample dates.
+- "الفجر الصادق": unchanged. Rounded local sunrise minus the 36-value table. No angle.
+- Both rows are always shown. The "أذان الفجر" setting (Fajr only / both / Sadiq only) only chooses which of them raises an alert/adhan. It never changes times or hides rows. Default: both, since vc18 (the defaults_v18 migration moves a stored setting to «both» once); the earlier note here said Sadiq only, which is out of date.
+- Alert delivery recomputes the plan at fire time, delivers all due events (including two at the same instant), and remembers delivered keys so nothing repeats. If two adhans are due together, only the later one plays audio; the other becomes a normal notification.
+- Android limits: exact alarms can be denied by the user or delayed by battery optimisation on some vendors; a missing/deleted audio file falls back to a normal notification. No guarantee is claimed without real-device testing.

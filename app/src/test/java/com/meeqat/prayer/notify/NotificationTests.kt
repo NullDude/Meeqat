@@ -97,10 +97,18 @@ class NotificationTests {
     @Test fun rebootRecoveryRestoresTheAlarmFromStoredSettings() {
         runBlocking { SettingsRepository(app).update { it.copy(locationMode = LocationMode.MANUAL, manualLocation = EgyptLocations.all.first { l -> l.name == "أسوان" }) } }
         assertEquals(0, scheduled().size) // alarms are wiped by a reboot
+        val settings = runBlocking { SettingsRepository(app).current() }
+        // The plan is computed either side of the reschedule: if a prayer time falls between the two calls the next
+        // alert legitimately moves to the following one, and both answers are the plan's own next alarm.
+        val before = AlertPlanner.next(settings, PrayerCalculator.CAIRO, Instant.now())!!
         runBlocking { AlarmScheduler.reschedule(app) } // exactly what SystemEventsReceiver runs for BOOT_COMPLETED
-        assertEquals(1, scheduled().size)
-        val expected = AlertPlanner.next(SettingsRepository(app).let { runBlocking { it.current() } }, PrayerCalculator.CAIRO, Instant.now())!!
-        assertEquals(expected.triggerAt.toEpochMilli() / 60000, scheduled().single().triggerAtMs / 60000)
+        assertEquals("DIAG " + scheduled().map { a -> a.operation?.let { p -> shadowOf(p).savedIntent?.component?.className } }, 1, scheduled().size)
+        val after = AlertPlanner.next(settings, PrayerCalculator.CAIRO, Instant.now())!!
+        val got = scheduled().single().triggerAtMs
+        assertTrue(
+            "the restored alarm must be the plan's next alarm: got $got, plan $before or $after",
+            got == before.triggerAt.toEpochMilli() || got == after.triggerAt.toEpochMilli()
+        )
     }
 
     @Test fun systemEventReceiverIsRegisteredForBootTimeAndZoneChanges() {
@@ -149,7 +157,12 @@ class NotificationTests {
             SettingsRepository(app).update { st ->
                 st.copy(
                     generalReminderMinutes = 0,
-                    alerts = st.alerts.mapValues { (_, a) -> a.copy(enabled = false, reminderMinutes = 0) }
+                    // Every kind of alert is switched off, the iqama included: with the new per-prayer iqama defaults a
+                    // prayer's iqama can fall due while this test runs, and that is a real alert, not the stale one.
+                    generalIqamaEnabled = false,
+                    alerts = st.alerts.mapValues { (_, a) ->
+                        a.copy(enabled = false, reminderMinutes = 0, iqamaEnabled = false, iqamaIsCustom = true)
+                    }
                 )
             }
         }

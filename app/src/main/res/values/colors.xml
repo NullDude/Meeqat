@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's colours. These four were here before the widget work and themes.xml still uses them. -->
+    <color name="meeqat_ivory">#FBF6E9</color>
+    <color name="meeqat_night">#071E1D</color>
+    <color name="meeqat_teal">#0E4A47</color>
+    <color name="meeqat_gold">#E6C77A</color>
+
+    <!-- The widget card's colours in daylight: the same light palette WidgetPalette uses, so the initial layout and the
+         picker preview show the card the way the widget draws it when the phone is light. -->
+    <color name="w_on">#14201F</color>
+    <color name="w_soft">#4A5654</color>
+    <color name="w_gold">#8A6A1C</color>
+    <color name="w_divider">#268A6A1C</color>
+    <!-- The countdown track's unfilled part: muted so it reads on both cards. -->
+    <color name="w_track">#CBBFA4</color>
+    <!-- The card's own fill, for the parts that have to knock a hole in what is under them, like the marker ring. -->
+    <color name="w_card">#FFFDF6</color>
+</resources>

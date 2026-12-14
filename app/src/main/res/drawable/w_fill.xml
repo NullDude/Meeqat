@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picker preview's gold fill, at the fraction the preview shows.
+     A clip with gravity right, so the gold grows from the right edge leftwards whatever the layout direction, and
+     ImageView.setImageLevel (a plain RemoteViews call on every API level) sets how much of it shows. -->
+<clip xmlns:android="http://schemas.android.com/apk/res/android"
+    android:clipOrientation="horizontal" android:gravity="right">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/w_gold" />
+        <corners android:radius="2dp" />
+    </shape>
+</clip>

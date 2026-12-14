@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's four colours, kept here as well so this file is additive: a night qualifier that defines only the
+         widget's colours would hide the app's own from anything that resolves a colour at night. -->
+    <color name="meeqat_ivory">#FBF6E9</color>
+    <color name="meeqat_night">#071E1D</color>
+    <color name="meeqat_teal">#0E4A47</color>
+    <color name="meeqat_gold">#E6C77A</color>
+
+    <!-- The widget card at night: the dark palette. -->
+    <color name="w_on">#FBF6E9</color>
+    <color name="w_soft">#B9C6C2</color>
+    <color name="w_gold">#E6C77A</color>
+    <color name="w_divider">#22E6C77A</color>
+    <!-- The countdown track's unfilled part: muted so it reads on both cards. -->
+    <color name="w_track">#4F726B</color>
+    <color name="w_card">#0E2D2B</color>
+</resources>

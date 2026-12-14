@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ميقات</string>
+    <!-- The quiet line at the foot of the settings screen. One string, one line to change. -->
+    <string name="meeqat_about_row">تم تطويره بواسطة NullDude</string>
+    <!-- The dialog behind the foot line: what the app is, and the two links, always readable even with no browser. -->
+    <string name="meeqat_dev_dialog_body">تم تطوير هذا التطبيق بواسطة NullDude</string>
+    <string name="meeqat_github_label">رابط التطبيق:‏</string>
+    <string name="meeqat_source_label">رابط الـSource code:‏</string>
+    <string name="meeqat_ok">حسنا</string>
+    <string name="widget_h_name">المواقيت أفقيًا</string>
+    <string name="widget_v_name">المواقيت عموديًا</string>
+    <string name="widget_h_desc">المواقيت السبعة أفقيًا مع العدّ التنازلي</string>
+    <string name="widget_v_desc">المواقيت السبعة عموديًا مع العدّ التنازلي</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The unfilled part of the countdown track on the dark card: muted, but clearly lighter than the card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#4F726B" />
+    <corners android:radius="2dp" />
+</shape>

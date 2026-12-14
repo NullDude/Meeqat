@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picker preview's copy of the maghrib icon at night: the same paths as the widget icon,
+     written out directly so the preview does not depend on a layer-list wrapper. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#B9C6C2" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M6.6,14.4 A5.4,5.4 0 0 1 17.4,14.4" />
+    <path android:strokeColor="#B9C6C2" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M3,17.8 L21,17.8" />
+    <path android:strokeColor="#B9C6C2" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M12,3.6 L12,8.2" />
+    <path android:strokeColor="#B9C6C2" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M9.8,6 L12,8.2 L14.2,6" />
+</vector>

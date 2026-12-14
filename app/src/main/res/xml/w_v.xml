@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v31's own provider values, from its res/xml/w_v.xml: resizable in width only, and never smaller than the size it
+     is placed at. No maxResize values: his app has none either. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_v_desc"
+    android:minWidth="200dp" android:minHeight="320dp"
+    android:minResizeWidth="200dp" android:minResizeHeight="320dp"
+    android:resizeMode="horizontal"
+    android:targetCellWidth="3" android:targetCellHeight="5"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_v"
+    android:previewLayout="@layout/widget_v_preview"
+    android:previewImage="@drawable/widget_bg_dark"
+    android:widgetCategory="home_screen" />

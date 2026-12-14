@@ -1,0 +1,19 @@
+# Gradle / build output
+.gradle/
+build/
+app/build/
+captures/
+
+# Local SDK path
+local.properties
+
+# Signing material must never be committed
+*.jks
+*.keystore
+keystore.properties
+app/keystore.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store

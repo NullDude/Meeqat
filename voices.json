@@ -1,0 +1,118 @@
+{
+ "formatVersion": 1,
+ "generatedAt": "2026-12-21",
+ "voices": [
+  {
+   "id": "adh_suraihi",
+   "nameAr": "عبد المجيد السريحي",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_suraihi.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_suraihi_preview.mp3",
+   "sizeBytes": 5639701,
+   "sha256": "0c63cde0f777f557e02d8e48521fc48dfd759f7fe94d4d11174b438bb98902d3"
+  },
+  {
+   "id": "adh_zahrani",
+   "nameAr": "منصور الزهراني",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_zahrani.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_zahrani_preview.mp3",
+   "sizeBytes": 2604302,
+   "sha256": "e79198a01d332b7f9a81da071d7e9b83e3311a7ba3ec711efd765689898badd8"
+  },
+  {
+   "id": "adh_harak",
+   "nameAr": "عبد الناصر حرك",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_harak.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_harak_preview.mp3",
+   "sizeBytes": 4504788,
+   "sha256": "9cfb33b21ee7244792324cc43d462871be1e8de85816b2736a6f1b9fe8ec29a6"
+  },
+  {
+   "id": "adh_dosari",
+   "nameAr": "ياسر الدوسري",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_dosari.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_dosari_preview.mp3",
+   "sizeBytes": 2835079,
+   "sha256": "b29af49cef5995c6e081b06c14f02b73841b7e8fad360bc4d28d22155e57fa0c"
+  },
+  {
+   "id": "adh_tobar",
+   "nameAr": "نصر الدين طوبار",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_tobar.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_tobar_preview.mp3",
+   "sizeBytes": 3534786,
+   "sha256": "289c3af1136109a2e5418480716ab154a7a2c01069448c9a65501ea87dc8dc6d"
+  },
+  {
+   "id": "adh_omran",
+   "nameAr": "محمد عمران",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_omran.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_omran_preview.mp3",
+   "sizeBytes": 4451402,
+   "sha256": "2911c9bc986f44d8619897be418a85d3193777f26da0895c21923c66016cf9d5"
+  },
+  {
+   "id": "adh_madinah",
+   "nameAr": "المدينة المنورة",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_madinah.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_madinah_preview.mp3",
+   "sizeBytes": 3006248,
+   "sha256": "7c359213ff4b060ee86a9428284a1664476106be6437e2fbccc18a89e942bce4"
+  },
+  {
+   "id": "fajr_04",
+   "nameAr": "عبد المجيد السريحي (فجر)",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_04.ogg",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_04_preview.ogg",
+   "sizeBytes": 2813837,
+   "sha256": "a0a714ac8330fec6678c39f1799d938a6a9871847c8656a94a62259fddc7923d"
+  },
+  {
+   "id": "fajr_09",
+   "nameAr": "منصور الزهراني (فجر)",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_09.ogg",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_09_preview.ogg",
+   "sizeBytes": 2239901,
+   "sha256": "99d107cac9b568bd51272effe84e3f28cb3a287b8e18c86e9ce16229363adfd8"
+  },
+  {
+   "id": "fajr_13",
+   "nameAr": "عبد الناصر حرك (فجر)",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_13.mp3",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_13_preview.mp3",
+   "sizeBytes": 2259589,
+   "sha256": "fb5c6f0fe8d644cbc8e96577689d29d696ac9b1102efdf168da2f1b4db016031"
+  },
+  {
+   "id": "fajr_08",
+   "nameAr": "ياسر الدوسري (فجر)",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_08.ogg",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_08_preview.ogg",
+   "sizeBytes": 2208913,
+   "sha256": "b72baa78cc2c57ff97236126b63807917f3b9115fcf4da1168e71e2fc1bb1a63"
+  },
+  {
+   "id": "fajr_06",
+   "nameAr": "نصر الدين طوبار (فجر)",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_06.ogg",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_06_preview.ogg",
+   "sizeBytes": 3198647,
+   "sha256": "591b4a55efb520a335a965751f454c49ffbcffe0a6801f429204d269bf8af24c"
+  },
+  {
+   "id": "fajr_07",
+   "nameAr": "محمد عمران (فجر)",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_07.ogg",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_07_preview.ogg",
+   "sizeBytes": 2147105,
+   "sha256": "d7f3c5c92238b1a889dbfc9efd5b4c8f995d6064789c2c57d723d599d598e524"
+  },
+  {
+   "id": "fajr_11",
+   "nameAr": "فجر المدينة",
+   "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_11.ogg",
+   "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/fajr_11_preview.ogg",
+   "sizeBytes": 2654727,
+   "sha256": "aa14b9a3930778dc08f5458648461d9d9b75241c869eef37372cb95ecf370157"
+  }
+ ]
+}

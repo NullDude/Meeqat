@@ -1,14 +1,19 @@
 {
  "formatVersion": 1,
- "generatedAt": "2026-12-21",
+ "generatedAt": "2026-12-24",
  "voices": [
   {
    "id": "adh_suraihi",
    "nameAr": "عبد المجيد السريحي",
    "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_suraihi.mp3",
    "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_suraihi_preview.mp3",
-   "sizeBytes": 5639701,
-   "sha256": "0c63cde0f777f557e02d8e48521fc48dfd759f7fe94d4d11174b438bb98902d3"
+   "sizeBytes": 3428423,
+   "sha256": "0bfe95a79f1289a855515e0ca6addc4017bb089357af7477d8fe922dbc19caab",
+   "durationSec": 214.26,
+   "takbeerUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/takbeer_adh_suraihi.mp3",
+   "takbeerSizeBytes": 446254,
+   "takbeerSha256": "fb3d3940af8e9b4b022289563b8b8cc2d409156b4c95065a88a4b7fa50799ade",
+   "takbeerDurationSec": 27.8
   },
   {
    "id": "adh_zahrani",
@@ -16,7 +21,11 @@
    "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_zahrani.mp3",
    "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_zahrani_preview.mp3",
    "sizeBytes": 2604302,
-   "sha256": "e79198a01d332b7f9a81da071d7e9b83e3311a7ba3ec711efd765689898badd8"
+   "sha256": "e79198a01d332b7f9a81da071d7e9b83e3311a7ba3ec711efd765689898badd8",
+   "takbeerUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/takbeer_adh_zahrani.mp3",
+   "takbeerSizeBytes": 362832,
+   "takbeerSha256": "4018069aaaeebbfbb3aba2f2db8f75e3bdba915933d2bc6f42a19b972bad3892",
+   "takbeerDurationSec": 22.6
   },
   {
    "id": "adh_harak",
@@ -24,7 +33,11 @@
    "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_harak.mp3",
    "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_harak_preview.mp3",
    "sizeBytes": 4504788,
-   "sha256": "9cfb33b21ee7244792324cc43d462871be1e8de85816b2736a6f1b9fe8ec29a6"
+   "sha256": "9cfb33b21ee7244792324cc43d462871be1e8de85816b2736a6f1b9fe8ec29a6",
+   "takbeerUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/takbeer_adh_harak.mp3",
+   "takbeerSizeBytes": 581970,
+   "takbeerSha256": "cef10cc422b6502738d6e18d8cd8cd1cc0e6021d02108ce0285cb4341305c41a",
+   "takbeerDurationSec": 36.3
   },
   {
    "id": "adh_dosari",
@@ -32,7 +45,11 @@
    "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_dosari.mp3",
    "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_dosari_preview.mp3",
    "sizeBytes": 2835079,
-   "sha256": "b29af49cef5995c6e081b06c14f02b73841b7e8fad360bc4d28d22155e57fa0c"
+   "sha256": "b29af49cef5995c6e081b06c14f02b73841b7e8fad360bc4d28d22155e57fa0c",
+   "takbeerUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/takbeer_adh_dosari.mp3",
+   "takbeerSizeBytes": 547147,
+   "takbeerSha256": "1b471723b00a92042e4995024b761c6ec15e6e6d74ee1cc519aaddd189afd4d4",
+   "takbeerDurationSec": 34.1
   },
   {
    "id": "adh_tobar",
@@ -40,7 +57,11 @@
    "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_tobar.mp3",
    "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_tobar_preview.mp3",
    "sizeBytes": 3534786,
-   "sha256": "289c3af1136109a2e5418480716ab154a7a2c01069448c9a65501ea87dc8dc6d"
+   "sha256": "289c3af1136109a2e5418480716ab154a7a2c01069448c9a65501ea87dc8dc6d",
+   "takbeerUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/takbeer_adh_tobar.mp3",
+   "takbeerSizeBytes": 398036,
+   "takbeerSha256": "75da76b9ebd08aea66de178b7c500939f536103012a4cbba4006b647b479d7dd",
+   "takbeerDurationSec": 24.8
   },
   {
    "id": "adh_omran",
@@ -48,7 +69,11 @@
    "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_omran.mp3",
    "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_omran_preview.mp3",
    "sizeBytes": 4451402,
-   "sha256": "2911c9bc986f44d8619897be418a85d3193777f26da0895c21923c66016cf9d5"
+   "sha256": "2911c9bc986f44d8619897be418a85d3193777f26da0895c21923c66016cf9d5",
+   "takbeerUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/takbeer_adh_omran.mp3",
+   "takbeerSizeBytes": 391764,
+   "takbeerSha256": "e5a69aefe68abbbfc38528e4183124c45a2a6928667e27a63b7dd0fea724c7d2",
+   "takbeerDurationSec": 24.4
   },
   {
    "id": "adh_madinah",
@@ -56,7 +81,11 @@
    "fileUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_madinah.mp3",
    "previewUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/adh_madinah_preview.mp3",
    "sizeBytes": 3006248,
-   "sha256": "7c359213ff4b060ee86a9428284a1664476106be6437e2fbccc18a89e942bce4"
+   "sha256": "7c359213ff4b060ee86a9428284a1664476106be6437e2fbccc18a89e942bce4",
+   "takbeerUrl": "https://raw.githubusercontent.com/NullDude/Meeqat/sounds/takbeer_adh_madinah.mp3",
+   "takbeerSizeBytes": 505028,
+   "takbeerSha256": "aaabd619416ca7186764b4be0ef104843ada52c68d454f9945eab2037b652e98",
+   "takbeerDurationSec": 31.5
   },
   {
    "id": "fajr_04",
